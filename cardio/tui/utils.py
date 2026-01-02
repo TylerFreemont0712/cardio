@@ -135,20 +135,42 @@ def start_debug_mode(screen: Screen):
 
 
 def get_keycode(screen: Screen) -> Optional[int]:
-    """Non-blocking. Ignores all mouse events. Returns `ord` value of key pressed,
-    `None` if no key pressed. Special keys are encoded according to
-    `asciimatics.screen.Screen.KEY_*`.
+    """Non-blocking input handler. Returns key code or None if no key pressed.
+
+    This function provides cross-platform input handling by:
+    1. Using asciimatics Screen.KEY_* constants for special keys (arrows, escape)
+       which internally handle platform differences between Linux, macOS, Windows
+    2. Using explicit ord() values for character keys
+    3. Ignoring mouse events entirely
+
+    Returns:
+        int: The key code (Screen.KEY_* constant or ord() value for characters)
+        None: If no key was pressed
+
+    Note:
+        Special system keys are handled here:
+        - '$' (ord 36): Hard exit - immediately terminates the program
+        - '!' (ord 33): Debug mode - opens pdb debugger
     """
+    # Import here to avoid circular dependency
+    from .input_handler import Key
+
     event = screen.get_event()
     if not isinstance(event, KeyboardEvent):
         # Add a tiny pause if there is no event to reduce CPU load while polling:
         time.sleep(0.05)
         return None
-    if event.key_code == ord("$"):  # hard exit
+
+    keycode = event.key_code
+
+    # Handle system-level keys explicitly
+    if keycode == Key.QUIT:  # '$' key for hard exit
         sys.exit(0)
-    if event.key_code == ord("!"):  # debug
+    if keycode == Key.DEBUG:  # '!' key for debug mode
         start_debug_mode(screen)
-    return event.key_code
+        return None  # Don't propagate debug key
+
+    return keycode
 
 
 def wait_for_any_key(screen: Screen) -> int:

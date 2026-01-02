@@ -35,6 +35,7 @@ from ...placement_manager import (
     PlacementNotPossibleException,
 )
 from ..tuibase import TUIBaseMixin
+from ..input_handler import Key, ScreenContext, show_legend, show_global_keys_hint
 
 
 class TUIFightVnC(TUIBaseMixin, FightVnC):
@@ -83,6 +84,16 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
             show_drawdeck_cursor(self.screen, drawdeck_cursor)
 
         self.state_widget.show_all()
+
+        # Show appropriate legend based on current interaction context
+        if pmgr is not None:
+            show_legend(self.screen, ScreenContext.FIGHT_PLACEMENT)
+        elif drawdeck_cursor is not None:
+            show_legend(self.screen, ScreenContext.FIGHT_DECK_SELECT)
+        else:
+            show_legend(self.screen, ScreenContext.FIGHT_HAND)
+        show_global_keys_hint(self.screen)
+
         self.screen.refresh()
 
     def card_died(self, card: FightCard, pos: GridPos) -> None:
@@ -162,11 +173,11 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
         while True:
             self.redraw_view(drawdeck_cursor=cursor)
             keycode = get_keycode(self.screen)
-            if keycode == Screen.KEY_LEFT and not self.decks.draw.is_empty():
+            if keycode == Key.LEFT and not self.decks.draw.is_empty():
                 cursor = 0
-            elif keycode == Screen.KEY_RIGHT and not self.decks.hamster.is_empty():
+            elif keycode == Key.RIGHT and not self.decks.hamster.is_empty():
                 cursor = 1
-            elif keycode in (Screen.KEY_UP, 13):
+            elif Key.is_confirm(keycode):
                 return self.decks.draw if cursor == 0 else self.decks.hamster
 
     def _handle_card_placement_interaction(self, pmgr: PlacementManager) -> None:
@@ -184,14 +195,14 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
             self.redraw_view(cursor=cursor_pos, pmgr=pmgr)
 
             keycode = get_keycode(self.screen)
-            if keycode == Screen.KEY_LEFT:
+            if keycode == Key.LEFT:
                 cursor = max(0, cursor - 1)
-            elif keycode == Screen.KEY_RIGHT:
+            elif keycode == Key.RIGHT:
                 cursor = min(self.grid.width - 1, cursor + 1)
-            elif keycode in (Screen.KEY_DOWN, 13):
+            elif keycode in (Key.DOWN, Key.ENTER):
                 if not pmgr.mark_unmark_or_pick(cursor_pos):
                     flash_card(self.screen, cursor_pos)
-            elif keycode == Screen.KEY_ESCAPE:
+            elif Key.is_cancel(keycode):
                 raise PlacementAbortedException
 
     def handle_human_plays_cards(self, place_card_callback: Callable) -> None:
@@ -201,9 +212,9 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
         cursor = 0  # Cursor within hand deck
         while True:
             keycode = get_keycode(self.screen)
-            if keycode in (ord("i"), ord("I")):
+            if Key.is_inventory(keycode):
                 pass  # FIXME Inventory!
-            elif keycode in (ord("c"), ord("C")):
+            elif Key.is_continue(keycode):
                 break
 
             # Everything cursor-related only if hand is not empty:
@@ -211,11 +222,11 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
                 continue
             self.redraw_view(cursor=GridPos(4, cursor))
 
-            if keycode == Screen.KEY_LEFT:
+            if keycode == Key.LEFT:
                 cursor = max(0, cursor - 1)
-            elif keycode == Screen.KEY_RIGHT:
+            elif keycode == Key.RIGHT:
                 cursor = min(self.decks.hand.size() - 1, cursor + 1)
-            elif keycode in (Screen.KEY_UP, 13):
+            elif Key.is_confirm(keycode):
                 pmgr = PlacementManager(
                     grid=self.grid,
                     available_spirits=self.humanplayer.spirits,

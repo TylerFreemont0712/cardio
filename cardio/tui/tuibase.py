@@ -4,6 +4,7 @@ import time
 from asciimatics.screen import Screen
 from asciimatics.renderers import FigletText
 from .utils import splash_message, wait_for_any_key
+from .input_handler import ScreenContext, show_legend, show_global_keys_hint
 
 
 class TUIBaseMixin:
@@ -32,6 +33,10 @@ class TUIBaseMixin:
         if len(msg) > 10:
             # Long messages are displayed normally:
             splash_message(self.screen, msg)
+            # Show legend and hint for message screens
+            show_legend(self.screen, ScreenContext.MESSAGE)
+            show_global_keys_hint(self.screen)
+            self.screen.refresh()
             wait_for_any_key(self.screen)
         else:
             # Short messages are displayed in big letters and without waiting for a key:

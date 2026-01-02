@@ -1,5 +1,6 @@
 import logging
 import argparse
+import os
 from cardio import HumanPlayer
 from cardio.run import Run
 from cardio.tui.mapview import TUIMapView
@@ -9,7 +10,18 @@ from cardio.locations.location_directory import view_directory
 import cardio.blueprints
 from cardio import jason
 
-logging.basicConfig(level=logging.DEBUG)
+# Configure logging to write to file instead of stdout to prevent TUI interference.
+# The log file is placed in the user's home directory for cross-platform compatibility.
+_log_dir = os.path.join(os.path.expanduser("~"), ".cardio")
+os.makedirs(_log_dir, exist_ok=True)
+_log_file = os.path.join(_log_dir, "cardio.log")
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s - %(levelname)s - %(name)s - %(message)s",
+    handlers=[logging.FileHandler(_log_file, mode="a", encoding="utf-8")],
+)
+logging.info("Cardio game started. Log file: %s", _log_file)
 
 
 # ----- command line arguments -----

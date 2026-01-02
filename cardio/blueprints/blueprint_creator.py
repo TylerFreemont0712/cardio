@@ -9,7 +9,7 @@ from typing import List, Tuple
 from cardio.blueprints.card_creator import create_noname_cards
 from cardio.blueprints.query_openai import query_openai
 from cardio.blueprints import Blueprint, thecatalog
-from openai.error import RateLimitError
+from openai import RateLimitError  # OpenAI v1.0+ API: errors are in main module
 
 logging.basicConfig(level=logging.DEBUG)
 

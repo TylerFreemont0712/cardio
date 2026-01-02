@@ -14,6 +14,7 @@ from .card_primitives import (
     BOX_PADDING_TOP,
 )
 from cardio import Card, CardList
+from .input_handler import Key, ScreenContext, show_legend, show_global_keys_hint
 
 
 class CardPicker:
@@ -39,6 +40,7 @@ class CardPicker:
         activecards: CardList,
         cursor: Optional[int] = None,
         marks: Optional[List[int]] = None,
+        context: ScreenContext = ScreenContext.CARD_PICKER,
     ) -> None:
         # FIXME Would it be nicer if cursor was Card instead of int?
         activecards = activecards or self.cards
@@ -54,6 +56,11 @@ class CardPicker:
             else:
                 state = VisualState.NORMAL
             show_card(self.screen, card, self.dpos_from_cardindex(i), state)
+
+        # Show input legend at bottom of screen
+        show_legend(self.screen, context)
+        show_global_keys_hint(self.screen)
+
         self.screen.refresh()
 
     def pick(
@@ -74,27 +81,27 @@ class CardPicker:
         activecards = activecards or self.cards
         cursor = search(-1, 1, 1)
         while True:
-            self.redraw(activecards, cursor, marks)
+            self.redraw(activecards, cursor, marks, ScreenContext.CARD_PICKER)
             keycode = get_keycode(self.screen)
-            if keycode == 13:  # Return
+            if keycode == Key.ENTER:
                 return self.cards[cursor]
-            if keycode == Screen.KEY_LEFT:
+            if keycode == Key.LEFT:
                 cursor = search(cursor, -1, 1)
-            if keycode == Screen.KEY_RIGHT:
+            if keycode == Key.RIGHT:
                 cursor = search(cursor, 1, 1)
-            if keycode == Screen.KEY_DOWN:
+            if keycode == Key.DOWN:
                 cursor = search(cursor, 1, self.cardsperline)
-            if keycode == Screen.KEY_UP:
+            if keycode == Key.UP:
                 cursor = search(cursor, -1, self.cardsperline)
 
     def confirm(self, card: Card, activecards: Optional[CardList] = None) -> bool:
         activecards = activecards or self.cards
-        self.redraw(activecards, self.cards.index(card))
+        self.redraw(activecards, self.cards.index(card), context=ScreenContext.CARD_CONFIRM)
         while True:
             keycode = get_keycode(self.screen)
-            if keycode == 13:  # Return
+            if keycode == Key.ENTER:
                 return True
-            if keycode == Screen.KEY_ESCAPE:
+            if Key.is_cancel(keycode):
                 return False
 
     def shake_card(self, card: Card) -> None:

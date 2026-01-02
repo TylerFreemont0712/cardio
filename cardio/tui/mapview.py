@@ -7,6 +7,7 @@ from ..locations.location import Location
 from .constants import Color
 from .agent_primitives import HumanStateWidget
 from .tuibase import TUIBaseMixin
+from .input_handler import Key, ScreenContext, show_legend, show_global_keys_hint
 
 
 class TUIMapView(TUIBaseMixin):
@@ -80,6 +81,10 @@ class TUIMapView(TUIBaseMixin):
             color=Color.GRAY,
         )
 
+        # Show input legend at bottom of screen
+        show_legend(self.screen, ScreenContext.MAP)
+        show_global_keys_hint(self.screen)
+
         if self.debug:
             show_screen_resolution(self.screen)
         self.screen.refresh()
@@ -90,11 +95,11 @@ class TUIMapView(TUIBaseMixin):
         while True:
             self.redraw(cursor_pos=cursor)
             keycode = get_keycode(self.screen)
-            if keycode in (Screen.KEY_UP, 13):
+            if Key.is_confirm(keycode):
                 break
-            if keycode == Screen.KEY_LEFT:
+            if keycode == Key.LEFT:
                 cursor = max(0, cursor - 1)
-            elif keycode == Screen.KEY_RIGHT:
+            elif keycode == Key.RIGHT:
                 cursor = min(len(possible_locations) - 1, cursor + 1)
         return possible_locations[cursor]
 
