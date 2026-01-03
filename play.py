@@ -1,9 +1,11 @@
 import logging
 import argparse
 import os
+import atexit
 from cardio import HumanPlayer
 from cardio.run import Run
 from cardio.tui.mapview import TUIMapView
+from cardio.tui.screen_manager import get_screen_manager
 from cardio.locations.location_directory import view_directory
 # FIXME For some reason, we need to import blueprints here, otherwise jason will
 # complain about being partially initialized when starting the game:
@@ -36,6 +38,10 @@ if args.reset:
 
 
 # ----- main -----
+
+# Initialize the screen manager singleton early and ensure cleanup
+screen_manager = get_screen_manager()
+atexit.register(screen_manager.close)
 
 run = None
 

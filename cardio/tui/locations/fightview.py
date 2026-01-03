@@ -173,9 +173,9 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
         while True:
             self.redraw_view(drawdeck_cursor=cursor)
             keycode = get_keycode(self.screen)
-            if keycode == Key.LEFT and not self.decks.draw.is_empty():
+            if Key.is_left(keycode) and not self.decks.draw.is_empty():
                 cursor = 0
-            elif keycode == Key.RIGHT and not self.decks.hamster.is_empty():
+            elif Key.is_right(keycode) and not self.decks.hamster.is_empty():
                 cursor = 1
             elif Key.is_confirm(keycode):
                 return self.decks.draw if cursor == 0 else self.decks.hamster
@@ -195,11 +195,11 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
             self.redraw_view(cursor=cursor_pos, pmgr=pmgr)
 
             keycode = get_keycode(self.screen)
-            if keycode == Key.LEFT:
+            if Key.is_left(keycode):
                 cursor = max(0, cursor - 1)
-            elif keycode == Key.RIGHT:
+            elif Key.is_right(keycode):
                 cursor = min(self.grid.width - 1, cursor + 1)
-            elif keycode in (Key.DOWN, Key.ENTER):
+            elif Key.is_down(keycode) or keycode in (Key.ENTER, Key.J_LOWER, Key.J_UPPER):
                 if not pmgr.mark_unmark_or_pick(cursor_pos):
                     flash_card(self.screen, cursor_pos)
             elif Key.is_cancel(keycode):
@@ -209,11 +209,28 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
         """Human player picks a card from the hand to play. Also handles I key for
         inventory and C to end the turn and start next round of the fight.
         """
+        import sys
         cursor = 0  # Cursor within hand deck
         while True:
             keycode = get_keycode(self.screen)
             if Key.is_inventory(keycode):
                 pass  # FIXME Inventory!
+            elif Key.is_info(keycode):
+                # Show info for the currently highlighted card
+                if not self.decks.hand.is_empty():
+                    self.show_card_info(self.decks.hand.cards[cursor])
+                    self.redraw_view(cursor=GridPos(4, cursor))
+            elif Key.is_skills(keycode):
+                pass  # FIXME Skills screen!
+            elif Key.is_menu(keycode):
+                # Show the menu overlay
+                if not self.show_menu():
+                    # User chose to quit
+                    sys.exit(0)
+                # User chose to continue - redraw the view
+                self.redraw_view(cursor=GridPos(4, cursor) if not self.decks.hand.is_empty() else None)
+            elif Key.is_help(keycode):
+                pass  # FIXME Help screen!
             elif Key.is_continue(keycode):
                 break
 
@@ -222,9 +239,9 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
                 continue
             self.redraw_view(cursor=GridPos(4, cursor))
 
-            if keycode == Key.LEFT:
+            if Key.is_left(keycode):
                 cursor = max(0, cursor - 1)
-            elif keycode == Key.RIGHT:
+            elif Key.is_right(keycode):
                 cursor = min(self.decks.hand.size() - 1, cursor + 1)
             elif Key.is_confirm(keycode):
                 pmgr = PlacementManager(

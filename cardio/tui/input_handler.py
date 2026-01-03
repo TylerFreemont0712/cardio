@@ -28,6 +28,9 @@ class Key:
     Arrow keys and function keys use asciimatics constants which internally
     handle platform differences between Linux, macOS, and Windows.
     Character keys use explicit ord() values.
+
+    WASD alternatives are provided for systems where arrow keys may not work
+    correctly due to OS, configuration, or keyboard differences.
     """
 
     # Navigation keys (asciimatics handles platform differences)
@@ -36,9 +39,23 @@ class Key:
     LEFT = Screen.KEY_LEFT
     RIGHT = Screen.KEY_RIGHT
 
+    # WASD alternative navigation keys
+    W_LOWER = ord("w")
+    W_UPPER = ord("W")
+    A_LOWER = ord("a")
+    A_UPPER = ord("A")
+    S_LOWER = ord("s")
+    S_UPPER = ord("S")
+    D_LOWER = ord("d")
+    D_UPPER = ord("D")
+
     # Action keys
     ENTER = 13  # ASCII carriage return - universal across platforms
     ESCAPE = Screen.KEY_ESCAPE
+
+    # Alternative confirmation key (J) for systems where ENTER may not work
+    J_LOWER = ord("j")
+    J_UPPER = ord("J")
 
     # Character keys - explicit ord values for clarity
     C_LOWER = ord("c")
@@ -46,14 +63,52 @@ class Key:
     I_LOWER = ord("i")
     I_UPPER = ord("I")
 
+    # Future command keys (dummy placeholders)
+    # Info key
+    N_LOWER = ord("n")
+    N_UPPER = ord("N")
+    # Skills key
+    K_LOWER = ord("k")
+    K_UPPER = ord("K")
+    # Menu/pause key
+    M_LOWER = ord("m")
+    M_UPPER = ord("M")
+    # Help key
+    H_LOWER = ord("h")
+    H_UPPER = ord("H")
+
     # System/debug keys
     QUIT = ord("$")  # Hard quit
     DEBUG = ord("!")  # Enter debug mode
 
+    # --- Navigation helper methods ---
+
+    @classmethod
+    def is_up(cls, keycode: Optional[int]) -> bool:
+        """Check if keycode is an upward navigation (UP arrow or W)."""
+        return keycode in (cls.UP, cls.W_LOWER, cls.W_UPPER)
+
+    @classmethod
+    def is_down(cls, keycode: Optional[int]) -> bool:
+        """Check if keycode is a downward navigation (DOWN arrow or S)."""
+        return keycode in (cls.DOWN, cls.S_LOWER, cls.S_UPPER)
+
+    @classmethod
+    def is_left(cls, keycode: Optional[int]) -> bool:
+        """Check if keycode is a leftward navigation (LEFT arrow or A)."""
+        return keycode in (cls.LEFT, cls.A_LOWER, cls.A_UPPER)
+
+    @classmethod
+    def is_right(cls, keycode: Optional[int]) -> bool:
+        """Check if keycode is a rightward navigation (RIGHT arrow or D)."""
+        return keycode in (cls.RIGHT, cls.D_LOWER, cls.D_UPPER)
+
+    # --- Action helper methods ---
+
     @classmethod
     def is_confirm(cls, keycode: Optional[int]) -> bool:
-        """Check if keycode is a confirmation action (UP or ENTER)."""
-        return keycode in (cls.UP, cls.ENTER)
+        """Check if keycode is a confirmation action (UP, W, ENTER, or J)."""
+        return keycode in (cls.UP, cls.W_LOWER, cls.W_UPPER, cls.ENTER, cls.J_LOWER, cls.J_UPPER)
 
     @classmethod
     def is_continue(cls, keycode: Optional[int]) -> bool:
@@ -69,6 +124,28 @@ class Key:
     def is_cancel(cls, keycode: Optional[int]) -> bool:
         """Check if keycode is a cancel action (ESCAPE)."""
         return keycode == cls.ESCAPE
+
+    # --- Future command helper methods (placeholder implementations) ---
+
+    @classmethod
+    def is_info(cls, keycode: Optional[int]) -> bool:
+        """Check if keycode triggers info action (N key). Placeholder for future implementation."""
+        return keycode in (cls.N_LOWER, cls.N_UPPER)
+
+    @classmethod
+    def is_skills(cls, keycode: Optional[int]) -> bool:
+        """Check if keycode triggers skills action (K key). Placeholder for future implementation."""
+        return keycode in (cls.K_LOWER, cls.K_UPPER)
+
+    @classmethod
+    def is_menu(cls, keycode: Optional[int]) -> bool:
+        """Check if keycode triggers menu/pause action (M key). Placeholder for future implementation."""
+        return keycode in (cls.M_LOWER, cls.M_UPPER)
+
+    @classmethod
+    def is_help(cls, keycode: Optional[int]) -> bool:
+        """Check if keycode triggers help action (H key). Placeholder for future implementation."""
+        return keycode in (cls.H_LOWER, cls.H_UPPER)
 
 
 # --- Input Actions and Labels ---
@@ -91,38 +168,50 @@ class ScreenContext(Enum):
     CARD_PICKER = auto()
     CARD_CONFIRM = auto()
     MESSAGE = auto()
+    MENU = auto()
+    CARD_INFO = auto()
 
 
 # Input actions for each screen context
+# Note: Alternative WASD navigation and J for confirm are always available
 SCREEN_INPUTS: Dict[ScreenContext, List[InputAction]] = {
     ScreenContext.MAP: [
-        InputAction("←/→", "Move cursor"),
-        InputAction("↑/ENTER", "Select location"),
+        InputAction("←/→/A/D", "Move cursor"),
+        InputAction("↑/W/J/ENTER", "Select location"),
     ],
     ScreenContext.FIGHT_HAND: [
-        InputAction("←/→", "Select card"),
-        InputAction("↑/ENTER", "Play card"),
+        InputAction("←/→/A/D", "Select card"),
+        InputAction("↑/W/J/ENTER", "Play card"),
+        InputAction("N", "Card info"),
         InputAction("C", "End turn"),
     ],
     ScreenContext.FIGHT_DECK_SELECT: [
-        InputAction("←/→", "Select deck"),
-        InputAction("↑/ENTER", "Draw from deck"),
+        InputAction("←/→/A/D", "Select deck"),
+        InputAction("↑/W/J/ENTER", "Draw from deck"),
     ],
     ScreenContext.FIGHT_PLACEMENT: [
-        InputAction("←/→", "Move cursor"),
-        InputAction("↓/ENTER", "Mark/Place"),
+        InputAction("←/→/A/D", "Move cursor"),
+        InputAction("↓/S/J/ENTER", "Mark/Place"),
         InputAction("ESC", "Cancel"),
     ],
     ScreenContext.CARD_PICKER: [
-        InputAction("←/→/↑/↓", "Navigate"),
-        InputAction("ENTER", "Select"),
+        InputAction("←/→/↑/↓/WASD", "Navigate"),
+        InputAction("J/ENTER", "Select"),
+        InputAction("N", "Card info"),
     ],
     ScreenContext.CARD_CONFIRM: [
-        InputAction("ENTER", "Confirm"),
+        InputAction("J/ENTER", "Confirm"),
         InputAction("ESC", "Cancel"),
     ],
     ScreenContext.MESSAGE: [
         InputAction("Any key", "Continue"),
+    ],
+    ScreenContext.MENU: [
+        InputAction("M", "Continue"),
+        InputAction("$", "Quit Game"),
+    ],
+    ScreenContext.CARD_INFO: [
+        InputAction("N/ESC", "Close"),
     ],
 }
 

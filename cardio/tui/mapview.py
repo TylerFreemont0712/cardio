@@ -90,6 +90,7 @@ class TUIMapView(TUIBaseMixin):
         self.screen.refresh()
 
     def get_next_location(self) -> Location:
+        import sys
         possible_locations = self.run.get_accessible_locations(1)
         cursor = min(self.run.current_index, len(possible_locations) - 1)
         while True:
@@ -97,10 +98,16 @@ class TUIMapView(TUIBaseMixin):
             keycode = get_keycode(self.screen)
             if Key.is_confirm(keycode):
                 break
-            if keycode == Key.LEFT:
+            if Key.is_left(keycode):
                 cursor = max(0, cursor - 1)
-            elif keycode == Key.RIGHT:
+            elif Key.is_right(keycode):
                 cursor = min(len(possible_locations) - 1, cursor + 1)
+            elif Key.is_menu(keycode):
+                # Show the menu overlay
+                if not self.show_menu():
+                    # User chose to quit
+                    sys.exit(0)
+                # User chose to continue - redraw the map
         return possible_locations[cursor]
 
     def move_to(self, loc: Location) -> None:

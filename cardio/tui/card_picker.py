@@ -15,6 +15,7 @@ from .card_primitives import (
 )
 from cardio import Card, CardList
 from .input_handler import Key, ScreenContext, show_legend, show_global_keys_hint
+from .screen_manager import show_card_info
 
 
 class CardPicker:
@@ -83,15 +84,18 @@ class CardPicker:
         while True:
             self.redraw(activecards, cursor, marks, ScreenContext.CARD_PICKER)
             keycode = get_keycode(self.screen)
-            if keycode == Key.ENTER:
+            if keycode in (Key.ENTER, Key.J_LOWER, Key.J_UPPER):
                 return self.cards[cursor]
-            if keycode == Key.LEFT:
+            if Key.is_info(keycode):
+                # Show info for the currently highlighted card
+                show_card_info(self.cards[cursor])
+            if Key.is_left(keycode):
                 cursor = search(cursor, -1, 1)
-            if keycode == Key.RIGHT:
+            if Key.is_right(keycode):
                 cursor = search(cursor, 1, 1)
-            if keycode == Key.DOWN:
+            if Key.is_down(keycode):
                 cursor = search(cursor, 1, self.cardsperline)
-            if keycode == Key.UP:
+            if Key.is_up(keycode):
                 cursor = search(cursor, -1, self.cardsperline)
 
     def confirm(self, card: Card, activecards: Optional[CardList] = None) -> bool:
@@ -99,7 +103,7 @@ class CardPicker:
         self.redraw(activecards, self.cards.index(card), context=ScreenContext.CARD_CONFIRM)
         while True:
             keycode = get_keycode(self.screen)
-            if keycode == Key.ENTER:
+            if keycode in (Key.ENTER, Key.J_LOWER, Key.J_UPPER):
                 return True
             if Key.is_cancel(keycode):
                 return False
